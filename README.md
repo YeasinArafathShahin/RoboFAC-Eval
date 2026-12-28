@@ -92,7 +92,7 @@ Provide one JSON object per line, with a unique `episode_id`, a `reference`, and
 }
 ```
 
-The evaluator reports binary failure-detection metrics and token-overlap precision, recall, and F1 for diagnosis and recovery on failed reference episodes only. Optional judge scores use a 1–5 scale. Evaluation writes `evaluation_report.json`; LLM judging additionally writes `judge_details.jsonl` and a resumable `judge_cache.jsonl`.
+The evaluator reports failure detection and failure-type classification metrics, plus exact match, token F1, and ROUGE-L F1 for recovery instructions on failed reference episodes only. It also writes status and failure-type confusion-matrix plots and classification reports. Optional batched Gemini/OpenAI-compatible judging scores physical actionability and safety. Evaluation writes `eval_report.json`; LLM judging additionally writes `judge_details.jsonl` and a resumable `judge_cache.jsonl`.
 
 ## Key guardrails
 
