@@ -2,25 +2,7 @@
 
 A reproducible Master's-level Embodied Intelligence repository built around [RoboFAC](https://github.com/MINT-SJTU/RoboFAC) and [RoboFAC-dataset](https://github.com/MINT-SJTU/RoboFAC-dataset). It is designed for Kaggle/Colab GPUs, exports structured evaluation artifacts for an assignment or paper, and publishes cleanly to GitHub.
 
-## Repository layout
 
-```text
-RoboFAC-Eval/
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── notebooks/
-│   └── 01_kaggle_robofac_baseline_qlora.ipynb
-├── src/
-│   ├── evaluate_robofac.py
-│   └── audit_judge_agreement.py
-├── configs/
-│   └── eval_config.json
-├── paper_assets/
-│   ├── tables/
-│   └── figures/
-└── assignment-outline.pdf
-```
 
 ## Quick start
 
