@@ -1,14 +1,6 @@
 {
-  "input_predictions": "data/predictions.jsonl",
-  "input_annotations": "data/annotations.jsonl",
+  "input": "runs/predictions_qlora.jsonl",
   "output_dir": "outputs",
-  "metrics": [
-    "failure_detection",
-    "failure_diagnosis",
-    "actionable_recovery"
-  ],
-  "judge_fields": [
-    "judge_a",
-    "judge_b"
-  ]
+  "enable_llm_judge": false,
+  "judge_model": "gemini-3-flash-preview"
 }

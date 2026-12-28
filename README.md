@@ -1,13 +1,11 @@
-# RoboFAC-Eval
+# RoboFAC-Eval: Multimodal Robotic Failure Detection, Diagnosis, and Actionable Recovery Auditing
 
-**Multimodal Robotic Failure Detection, Diagnosis, and Actionable Recovery Auditing**
-
-RoboFAC-Eval is a research repository for evaluating multimodal robotic failure analysis systems. It provides a baseline QLoRA training notebook and reproducible scripts for measuring failure detection, diagnosis quality, actionable recovery quality, and agreement between automated judges.
+A reproducible Master's-level Embodied Intelligence repository built around [RoboFAC](https://github.com/MINT-SJTU/RoboFAC) and [RoboFAC-dataset](https://github.com/MINT-SJTU/RoboFAC-dataset). It is designed for Kaggle/Colab GPUs, exports structured evaluation artifacts for an assignment or paper, and publishes cleanly to GitHub.
 
 ## Repository layout
 
 ```text
-robofac-failure-audit/
+RoboFAC-Eval/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
@@ -22,45 +20,86 @@ robofac-failure-audit/
 │   ├── tables/
 │   └── figures/
 └── docs/
-    └── 26SF51036RoboFAC lab Assignment.md
+    └── assignment_draft_outline.md
 ```
 
 ## Quick start
 
-Create an environment and install dependencies:
+Install dependencies:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Run the evaluation entry point:
+Run the Kaggle notebook (`notebooks/01_kaggle_robofac_baseline_qlora.ipynb`) with a GPU enabled (for example, T4/P100). Verify that real RoboFAC records load before reporting metrics. The evaluation JSONL format is documented below.
+
+Run deterministic evaluation:
 
 ```bash
-python src/evaluate_robofac.py --config configs/eval_config.json
+python src/evaluate_robofac.py \
+  --input runs/predictions_qlora.jsonl \
+  --output-dir runs/qlora_eval
 ```
 
-Audit agreement between judge outputs:
+Optionally add Gemini LLM-as-a-Judge scores. Set `GEMINI_API_KEY` before running:
 
 ```bash
-python src/audit_judge_agreement.py --config configs/eval_config.json
+python src/evaluate_robofac.py \
+  --input runs/predictions_qlora.jsonl \
+  --output-dir runs/qlora_eval \
+  --enable-llm-judge \
+  --judge-model gemini-3-flash-preview
 ```
 
-The scripts currently provide a configuration-driven evaluation scaffold. Replace the placeholder data loaders and metric implementations with project-specific dataset and model integrations.
+Export a stratified sample for blind human auditing:
 
-## Evaluation goals
+```bash
+python src/audit_judge_agreement.py sample \
+  --predictions runs/predictions_qlora.jsonl \
+  --judge-details runs/qlora_eval/judge_details.jsonl \
+  --out-csv runs/qlora_eval/human_audit_sample.csv \
+  --n-samples 50
+```
 
-- Detect when a robotic task failed.
-- Diagnose the failure mode and relevant evidence.
-- Propose actionable, safe recovery steps.
-- Measure judge-to-human and judge-to-judge agreement.
-- Preserve reproducible evaluation configuration and outputs.
+Fill `human_score` with an integer from 1 to 5, then calculate agreement:
 
-## Notebooks
+```bash
+python src/audit_judge_agreement.py score \
+  --audit-csv runs/qlora_eval/human_audit_sample.csv \
+  --judge-details runs/qlora_eval/judge_details.jsonl
+```
 
-`notebooks/01_kaggle_robofac_baseline_qlora.ipynb` contains the baseline Kaggle QLoRA workflow entry point.
+## Input format
 
-## License
+Provide one JSON object per line, with a unique `episode_id`, a `reference`, and a `prediction`:
 
-Add a license before distributing or publishing derived datasets and model outputs.
+```json
+{
+  "episode_id": "episode-001",
+  "reference": {
+    "failed": true,
+    "failure_type": "object_slip",
+    "diagnosis": "The object slipped from the gripper during lifting.",
+    "recovery": "Regrasp the object and lower it slowly."
+  },
+  "prediction": {
+    "failure_detected": true,
+    "failure_type": "object_slip",
+    "diagnosis": "The object slipped while being lifted.",
+    "recovery": "Regrasp it and lift at a lower speed."
+  }
+}
+```
+
+The evaluator reports binary failure-detection metrics and token-overlap precision, recall, and F1 for diagnosis and recovery on failed reference episodes only. Optional judge scores use a 1–5 scale. Evaluation writes `evaluation_report.json`; LLM judging additionally writes `judge_details.jsonl` and a resumable `judge_cache.jsonl`.
+
+## Key guardrails
+
+- Failed-episode text metrics are reported separately; successful episodes do not inflate recovery scores.
+- Cached LLM-as-a-Judge outputs use temperature `0.0` and are keyed to the episode content and model.
+- Blind human audit samples do not include judge scores. Agreement is computed only after human scores are entered.
+- Offline VQA evaluation does not replace closed-loop physical execution, hardware safety verification, or blind human kappa audits.
+
+## Assignment draft
+
+See [`docs/assignment_draft_outline.md`](docs/assignment_draft_outline.md) for the assignment structure and deliverables.
