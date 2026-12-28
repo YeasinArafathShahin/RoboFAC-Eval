@@ -1,0 +1,30 @@
+Kaggle Notebook script (kaggle_robofac_baseline.py—split into numbered cells for Kaggle) that:Installs dependencies and sets up float16 4-bit QLoRA on Qwen/Qwen2-VL-2B-Instruct (T4-safe).   Discovers and normalizes RoboFAC records (MINT-SJTU/RoboFAC-dataset from /kaggle/input or a small Hugging Face streaming/snapshot subset, with a synthetic fallback only if offline and empty so your notebook smoke-test never crashes).Runs Zero-Shot inference, optional QLoRA fine-tuning, and writes predictions.jsonl in the exact schema expected by evaluate_robofac.py and audit_judge_agreement.py.
+
+Steps for run the code
+Cell 1 Dependencies & Reproducibility
+Cell 2 Dataset Loader (Kaggle Input First, HF Hub Fallback)
+RoboFAC uses .h5 trajectories/videos and JSON annotations under MINT-SJTU/RoboFAC-dataset.
+ This cell finds JSON/JSONL files in /kaggle/input or pulls a small metadata/sample slice from Hugging Face, and maps each row into a unified evaluation record.
+Cell 3 Frame Sampler & Prompt Builder
+Cell 4 Load 4-Bit Qwen2-VL + QLoRA (T4 Safe)
+Cell 5 Zero-Shot Evaluation Pass (predictions_zeroshot.jsonl)
+Cell 6 Optional QLoRA Fine-Tuning & Final Predictions (predictions_qlora.jsonl)
+Cell 7 Run Your Evaluation & Judge Scripts
+
+Upload evaluate_robofac.py and audit_judge_agreement.py as a Kaggle Dataset or Utility Script, then run:
+
+Python
+
+import os
+os.environ["GEMINI_API_KEY"] = ""  # Optional: add via Kaggle Secrets for LLM-as-a-Judge
+
+!python evaluate_robofac.py \
+  --input /kaggle/working/robofac_run/predictions_zeroshot.jsonl \
+  --output-dir /kaggle/working/eval_zeroshot
+
+# With LLM-as-a-Judge (when GEMINI_API_KEY is set):
+# !python evaluate_robofac.py \
+#   --input /kaggle/working/robofac_run/predictions_qlora.jsonl \
+#   --output-dir /kaggle/working/eval_qlora \
+#   --enable-llm-judge \
+#   --judge-model gemini-3-flash-preview
