@@ -19,8 +19,7 @@ RoboFAC-Eval/
 ├── paper_assets/
 │   ├── tables/
 │   └── figures/
-└── docs/
-    └── assignment_draft_outline.md
+└── assignment-outline.pdf
 ```
 
 ## Quick start
