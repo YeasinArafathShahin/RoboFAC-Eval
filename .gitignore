@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Experiment outputs
+outputs/
+paper_assets/tables/*
+paper_assets/figures/*
+!paper_assets/tables/.gitkeep
+!paper_assets/figures/.gitkeep
+
+# OS and editor files
+.DS_Store
+*.swp

@@ -1,0 +1,14 @@
+{
+  "input_predictions": "data/predictions.jsonl",
+  "input_annotations": "data/annotations.jsonl",
+  "output_dir": "outputs",
+  "metrics": [
+    "failure_detection",
+    "failure_diagnosis",
+    "actionable_recovery"
+  ],
+  "judge_fields": [
+    "judge_a",
+    "judge_b"
+  ]
+}
