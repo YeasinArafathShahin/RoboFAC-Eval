@@ -1,5 +1,5 @@
-# RoboFAC-Eval: Multimodal Robotic Failure Detection, Diagnosis, and Actionable Recovery Auditing
-
+# Multimodal Robotic Failure Detection, Diagnosis, and Actionable Recovery Auditing
+Evaluate whether a vision-language model (VLM) can detect robotic task failures, diagnose their causes, and recommend safe, actionable recovery steps using RoboFAC data.
 A reproducible Master's-level Embodied Intelligence repository built around [RoboFAC](https://github.com/MINT-SJTU/RoboFAC) and [RoboFAC-dataset](https://github.com/MINT-SJTU/RoboFAC-dataset). It is designed for Kaggle/Colab GPUs, exports structured evaluation artifacts for an assignment or paper, and publishes cleanly to GitHub.
 
 ## Contributions
