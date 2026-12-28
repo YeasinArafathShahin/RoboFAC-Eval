@@ -51,7 +51,7 @@ python src/evaluate_robofac.py \
   --judge-model gemini-3-flash-preview
 ```
 
-Export a stratified sample for blind human auditing:
+Export a sample stratified by judge score for human auditing:
 
 ```bash
 python src/audit_judge_agreement.py sample \
@@ -61,13 +61,16 @@ python src/audit_judge_agreement.py sample \
   --n-samples 50
 ```
 
-Fill `human_score` with an integer from 1 to 5, then calculate agreement:
+Fill `human_score` with an integer from 1 to 5 (and optionally add `human_notes`), then calculate agreement:
 
 ```bash
 python src/audit_judge_agreement.py score \
   --audit-csv runs/qlora_eval/human_audit_sample.csv \
-  --judge-details runs/qlora_eval/judge_details.jsonl
+  --threshold 4 \
+  --output runs/qlora_eval/human_agreement.json
 ```
+
+The audit export includes judge scores and rationales for comparison, so it is **not blind** to the annotator. If a blinded audit is required, remove or hide the `llm_*` columns while humans score the records. Agreement reports quadratic-weighted 1–5 kappa, binary actionable kappa, Spearman correlation, and mean judge-minus-human score bias.
 
 ## Input format
 
@@ -97,7 +100,7 @@ The evaluator reports failure detection and failure-type classification metrics,
 
 - Failed-episode text metrics are reported separately; successful episodes do not inflate recovery scores.
 - Cached LLM-as-a-Judge outputs use temperature `0.0` and are keyed to the episode content and model.
-- Blind human audit samples do not include judge scores. Agreement is computed only after human scores are entered.
+- Human/judge agreement is computed only after human scores are entered. Blind auditors must not receive the `llm_*` columns in the exported CSV.
 - Offline VQA evaluation does not replace closed-loop physical execution, hardware safety verification, or blind human kappa audits.
 
 ## Assignment draft

@@ -1,9 +1,15 @@
+import csv
+import json
 import unittest
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest.mock import patch
 
-from src.audit_judge_agreement import stratified_sample
+from src.audit_judge_agreement import (
+    compute_agreement,
+    export_audit_sample,
+    stratified_sample,
+)
 import src.evaluate_robofac as evaluator
 from src.evaluate_robofac import (
     deterministic_report,
@@ -158,6 +164,61 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(len(selected), 4)
         self.assertTrue(any(row["reference"]["failed"] for row in selected))
         self.assertTrue(any(not row["reference"]["failed"] for row in selected))
+
+    def test_audit_export_accepts_nested_predictions_and_evaluator_judgments(self):
+        prediction = {
+            "episode_id": "episode-1",
+            "task": "pick_and_place",
+            "reference": {
+                "failure_type": "missed_grasp",
+                "recovery": "Retry grasp slowly.",
+            },
+            "prediction": {
+                "failure_type": "missed_grasp",
+                "recovery": "Retry grasp slowly.",
+            },
+        }
+        judge = {
+            "id": "episode-1",
+            "episode_id": "episode-1",
+            "actionability_score": 4,
+            "judge_score": 4,
+            "physically_actionable": True,
+            "rationale": "Specific and safe.",
+        }
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            predictions_path = root / "predictions.jsonl"
+            judge_path = root / "judge_details.jsonl"
+            audit_path = root / "audit.csv"
+            predictions_path.write_text(json.dumps(prediction) + "\n")
+            judge_path.write_text(json.dumps(judge) + "\n")
+
+            export_audit_sample(predictions_path, judge_path, audit_path)
+
+            with audit_path.open(newline="", encoding="utf-8") as handle:
+                row = next(csv.DictReader(handle))
+
+            self.assertEqual(row["id"], "episode-1")
+            self.assertEqual(row["gt_failure_type"], "missed_grasp")
+            self.assertEqual(row["llm_score"], "4")
+            self.assertEqual(row["llm_rationale"], "Specific and safe.")
+
+    def test_agreement_report_handles_single_completed_audit(self):
+        with TemporaryDirectory() as directory:
+            audit_path = Path(directory) / "audit.csv"
+            audit_path.write_text(
+                "id,llm_score,human_score\n"
+                "episode-1,4,4\n"
+                "episode-2,5,\n"
+            )
+
+            report = compute_agreement(audit_path)
+
+        self.assertEqual(report["labeled_count"], 1)
+        self.assertEqual(report["mean_bias_llm_minus_human"], 0.0)
+        self.assertIsNone(report["spearman_rho"])
 
 
 if __name__ == "__main__":
