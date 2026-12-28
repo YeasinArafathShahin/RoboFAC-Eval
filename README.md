@@ -85,6 +85,3 @@ The evaluator reports failure detection and failure-type classification metrics,
 - Human/judge agreement is computed only after human scores are entered. Blind auditors must not receive the `llm_*` columns in the exported CSV.
 - Offline VQA evaluation does not replace closed-loop physical execution, hardware safety verification, or blind human kappa audits.
 
-## Assignment draft
-
-See [`docs/assignment_draft_outline.md`](docs/assignment_draft_outline.md) for the assignment structure and deliverables.
