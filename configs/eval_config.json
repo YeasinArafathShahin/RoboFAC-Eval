@@ -1,6 +1,47 @@
 {
-  "input": "runs/predictions_qlora.jsonl",
-  "output_dir": "outputs",
-  "enable_llm_judge": false,
-  "judge_model": "gemini-3-flash-preview"
+  "project_name": "RoboFAC-Eval",
+  "dataset_repo": "MINT-SJTU/RoboFAC-dataset",
+  "model_id": "Qwen/Qwen2-VL-2B-Instruct",
+  "sampling": {
+    "num_frames": 4,
+    "end_weighted": true,
+    "shortest_edge": 50176,
+    "longest_edge": 112896
+  },
+  "qlora": {
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+    "learning_rate": 0.0002,
+    "grad_accum": 8,
+    "mask_prompt_tokens": true
+  },
+  "evaluation": {
+    "status_labels": ["success", "fail"],
+    "failure_labels": [
+      "none",
+      "missed_grasp",
+      "dropped_object",
+      "collision",
+      "wrong_object",
+      "step_omission",
+      "misaligned_placement",
+      "other"
+    ],
+    "llm_judge": {
+      "enabled": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "temperature": 0.0,
+      "batch_size": 8,
+      "max_workers": 4,
+      "cache_file": "judge_cache.jsonl"
+    },
+    "human_audit": {
+      "sample_size": 50,
+      "seed": 42,
+      "actionable_threshold": 4
+    }
+  }
 }

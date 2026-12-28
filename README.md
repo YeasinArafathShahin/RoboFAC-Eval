@@ -38,7 +38,8 @@ Run deterministic evaluation:
 ```bash
 python src/evaluate_robofac.py \
   --input runs/predictions_qlora.jsonl \
-  --output-dir runs/qlora_eval
+  --output-dir runs/qlora_eval \
+  --disable-llm-judge
 ```
 
 Optionally add Gemini LLM-as-a-Judge scores. Set `GEMINI_API_KEY` before running:

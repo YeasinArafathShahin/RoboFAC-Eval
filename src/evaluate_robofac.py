@@ -14,7 +14,13 @@ def parse_args():
     parser.add_argument("--config", default="configs/eval_config.json")
     parser.add_argument("--input", help="Input JSONL episode records.")
     parser.add_argument("--output-dir")
-    parser.add_argument("--enable-llm-judge", action="store_true", default=None)
+    parser.add_argument(
+        "--enable-llm-judge", dest="enable_llm_judge", action="store_true"
+    )
+    parser.add_argument(
+        "--disable-llm-judge", dest="enable_llm_judge", action="store_false"
+    )
+    parser.set_defaults(enable_llm_judge=None)
     parser.add_argument("--judge-model")
     return parser.parse_args()
 
@@ -130,7 +136,7 @@ def load_cache(path):
     return cache
 
 
-def judge_episodes(rows, model, output_dir):
+def judge_episodes(rows, model, output_dir, temperature, cache_file):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise ValueError("Set GEMINI_API_KEY to enable Gemini judging")
@@ -140,7 +146,10 @@ def judge_episodes(rows, model, output_dir):
         raise RuntimeError("Install google-genai to enable LLM judging") from error
 
     client = genai.Client(api_key=api_key)
-    cache_path = output_dir / "judge_cache.jsonl"
+    cache_path = Path(cache_file)
+    if not cache_path.is_absolute():
+        cache_path = output_dir / cache_path
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
     cache = load_cache(cache_path)
     details_path = output_dir / "judge_details.jsonl"
     details = []
@@ -165,7 +174,10 @@ def judge_episodes(rows, model, output_dir):
                 response = client.models.generate_content(
                     model=model,
                     contents=prompt,
-                    config={"temperature": 0.0, "response_mime_type": "application/json"},
+                    config={
+                        "temperature": temperature,
+                        "response_mime_type": "application/json",
+                    },
                 )
                 try:
                     result = json.loads(response.text)
@@ -203,16 +215,30 @@ def main():
             config = json.load(handle)
         if not isinstance(config, dict):
             raise ValueError(f"{args.config}: config must be a JSON object")
+        evaluation_config = config.get("evaluation", {})
+        if not isinstance(evaluation_config, dict):
+            raise ValueError(f"{args.config}: evaluation must be a JSON object")
+        judge_config = evaluation_config.get("llm_judge", {})
+        if not isinstance(judge_config, dict):
+            raise ValueError(f"{args.config}: evaluation.llm_judge must be an object")
         input_path = args.input or config.get("input")
         output_path = args.output_dir or config.get("output_dir")
         judge_enabled = (
             args.enable_llm_judge
             if args.enable_llm_judge is not None
-            else config.get("enable_llm_judge", False)
+            else judge_config.get(
+                "enabled", config.get("enable_llm_judge", False)
+            )
         )
-        judge_model = args.judge_model or config.get(
-            "judge_model", "gemini-3-flash-preview"
+        judge_model = args.judge_model or judge_config.get(
+            "model", config.get("judge_model", "gemini-3-flash-preview")
         )
+        judge_temperature = judge_config.get("temperature", 0.0)
+        judge_cache_file = judge_config.get("cache_file", "judge_cache.jsonl")
+        if not isinstance(judge_temperature, (float, int)) or not 0 <= judge_temperature <= 2:
+            raise ValueError("evaluation.llm_judge.temperature must be between 0 and 2")
+        if not isinstance(judge_cache_file, str) or not judge_cache_file:
+            raise ValueError("evaluation.llm_judge.cache_file must be a non-empty path")
         if not input_path or not output_path:
             raise ValueError(
                 "Set input and output_dir in the config or provide --input and --output-dir"
@@ -222,7 +248,13 @@ def main():
         output_dir.mkdir(parents=True, exist_ok=True)
         report = deterministic_report(rows)
         if judge_enabled:
-            details = judge_episodes(rows, judge_model, output_dir)
+            details = judge_episodes(
+                rows,
+                judge_model,
+                output_dir,
+                judge_temperature,
+                judge_cache_file,
+            )
             report["llm_judge"] = {
                 "model": judge_model,
                 "mean_score": sum(item["judge_score"] for item in details) / len(details),
