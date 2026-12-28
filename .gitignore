@@ -1,19 +1,43 @@
-# Python
+# Python / cache
 __pycache__/
 *.py[cod]
-.venv/
-venv/
-.env
-
-# Notebooks
+*$py.class
+*.egg-info/
+.pytest_cache/
 .ipynb_checkpoints/
 
-# Experiment outputs
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets & local configs
+.env
+*.key
+*token*
+
+# Large datasets, weights, and raw run caches
+*.h5
+*.hdf5
+*.mp4
+*.avi
+*.mov
+*.safetensors
+*.bin
+*.pt
+*.pth
+runs/
 outputs/
+judge_cache.jsonl
+
+# Preserve paper-ready assets
 paper_assets/tables/*
 paper_assets/figures/*
-!paper_assets/tables/.gitkeep
-!paper_assets/figures/.gitkeep
+!paper_assets/tables/
+!paper_assets/figures/
+!paper_assets/tables/*.md
+!paper_assets/tables/*.tex
+!paper_assets/figures/*.png
 
 # OS and editor files
 .DS_Store
