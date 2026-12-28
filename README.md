@@ -2,7 +2,8 @@
 
 A reproducible Master's-level Embodied Intelligence repository built around [RoboFAC](https://github.com/MINT-SJTU/RoboFAC) and [RoboFAC-dataset](https://github.com/MINT-SJTU/RoboFAC-dataset). It is designed for Kaggle/Colab GPUs, exports structured evaluation artifacts for an assignment or paper, and publishes cleanly to GitHub.
 
-
+## Contributions
+As the only author and developer on RoboFAC-Eval, I created the research process from end to end. This included modifying Kaggle notebooks to use zero-shot inference and 4-bit QLoRA on Qwen/Qwen2-VL-2B-Instruct. I wrote the code to evaluate the model’s predictions deterministically (evaluate_robofac.py), to use an LLM as a judge on predictions in batch mode with caching, and to compare the LLM judge’s output to that of human judges (audit_judge_agreement.py). Finally, I structured the repository for public release on GitHub, performed GPU verified runs on RoboFAC, undertook the blind human evaluation and compiled the final results and limitations of the system.
 
 ## Quick start
 
